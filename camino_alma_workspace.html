@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Camino de mi Alma — Workspace</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.08);
+    --border-mid: rgba(0,0,0,0.14);
+    --text: #1A1A18;
+    --muted: #6B6B67;
+    --hint: #9E9E9A;
+    --t-bg: #E8F2FC; --t-border: #378ADD; --t-text: #185FA5;
+    --a-bg: #EAF4DF; --a-border: #639922; --a-text: #3B6D11;
+    --l-bg: #EFEDFE; --l-border: #7F77DD; --l-text: #3C3489;
+    --success: #3B6D11;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-pill: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Header */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand { display: flex; align-items: baseline; gap: 12px; }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+  .header-save {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 16px;
+    font-size: 13px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .header-save:hover { background: var(--bg); }
+  .save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: none; }
+  .save-dot.show { display: block; }
+
+  /* Layout */
+  .main { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* Progress */
+  .progress-section { margin-bottom: 2rem; }
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .progress-title { font-size: 13px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .progress-count { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); }
+  .progress-pct { font-size: 13px; color: var(--muted); }
+  .prog-track { height: 2px; background: var(--border); border-radius: 2px; }
+  .prog-fill { height: 2px; background: var(--a-text); border-radius: 2px; transition: width 0.4s ease; width: 0%; }
+
+  /* Owner filter */
+  .filter-bar { display: flex; gap: 6px; margin-bottom: 2rem; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 6px 16px; border-radius: var(--radius-pill);
+    font-size: 13px; font-weight: 400;
+    cursor: pointer; border: 0.5px solid var(--border-mid);
+    background: var(--surface); color: var(--muted);
+    transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+  }
+  .filter-btn:hover { border-color: var(--border-mid); color: var(--text); }
+  .filter-btn.f-all.on { background: var(--text); border-color: var(--text); color: #fff; }
+  .filter-btn.f-t.on { background: var(--t-bg); border-color: var(--t-border); color: var(--t-text); }
+  .filter-btn.f-a.on { background: var(--a-bg); border-color: var(--a-border); color: var(--a-text); }
+  .filter-btn.f-l.on { background: var(--l-bg); border-color: var(--l-border); color: var(--l-text); }
+
+  /* Block */
+  .block {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .block:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+
+  .block-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px; padding: 1.25rem 1.5rem;
+    cursor: pointer; user-select: none;
+  }
+  .block-header-left { display: flex; align-items: flex-start; gap: 14px; flex: 1; }
+  .block-num {
+    font-size: 11px; font-weight: 500;
+    padding: 3px 9px; border-radius: var(--radius-pill);
+    white-space: nowrap; margin-top: 3px; letter-spacing: 0.02em;
+  }
+  .block-titles { flex: 1; }
+  .block-title { font-size: 15px; font-weight: 500; color: var(--text); line-height: 1.4; }
+  .block-desc { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.5; font-weight: 300; }
+  .block-arrow {
+    font-size: 16px; color: var(--hint); transition: transform 0.2s;
+    margin-top: 2px; min-width: 20px; text-align: right;
+  }
+  .block-arrow.open { transform: rotate(90deg); }
+
+  .block-body { border-top: 0.5px solid var(--border); display: none; }
+  .block-body.open { display: block; }
+
+  /* Checklist items */
+  .item-list { padding: 0 1.5rem; }
+  .checklist-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0; border-bottom: 0.5px solid var(--border);
+  }
+  .checklist-item:last-of-type { border-bottom: none; }
+
+  .cb {
+    width: 20px; height: 20px; min-width: 20px;
+    border: 1.5px solid var(--border-mid);
+    border-radius: 5px; margin-top: 1px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    background: var(--surface); transition: all 0.15s;
+  }
+  .cb:hover { border-color: var(--a-border); }
+  .cb svg { display: none; }
+  .cb.done-t { background: var(--t-border); border-color: var(--t-border); }
+  .cb.done-a { background: var(--a-border); border-color: var(--a-border); }
+  .cb.done-l { background: var(--l-border); border-color: var(--l-border); }
+  .cb.done-t svg, .cb.done-a svg, .cb.done-l svg { display: block; }
+
+  .item-body { flex: 1; }
+  .item-label { font-size: 14px; color: var(--text); line-height: 1.45; }
+  .item-label.struck { text-decoration: line-through; color: var(--hint); }
+  .item-note { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 300; }
+  .assign-dots { display: flex; gap: 4px; margin-top: 8px; }
+  .adot {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 1px solid var(--border-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 500; cursor: pointer;
+    background: var(--bg); color: var(--muted);
+    transition: all 0.15s;
+  }
+  .adot:hover { border-color: var(--border-mid); }
+  .adot.at { background: var(--t-bg); border-color: var(--t-border); color: var(--t-text); }
+  .adot.aa { background: var(--a-bg); border-color: var(--a-border); color: var(--a-text); }
+  .adot.al { background: var(--l-bg); border-color: var(--l-border); color: var(--l-text); }
+
+  /* Notes section */
+  .notes-section {
+    padding: 1.25rem 1.5rem;
+    border-top: 0.5px solid var(--border);
+    background: #FAFAF8;
+  }
+  .notes-label {
+    font-size: 11px; font-weight: 500; color: var(--hint);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .notes-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .note-col { display: flex; flex-direction: column; gap: 6px; }
+  .person-tag {
+    font-size: 11px; font-weight: 500;
+    padding: 2px 9px; border-radius: var(--radius-pill);
+    align-self: flex-start; letter-spacing: 0.02em;
+  }
+  .tag-t { background: var(--t-bg); color: var(--t-text); }
+  .tag-a { background: var(--a-bg); color: var(--a-text); }
+  .tag-l { background: var(--l-bg); color: var(--l-text); }
+
+  textarea {
+    width: 100%; font-size: 13px; font-weight: 300;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text); background: var(--surface);
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px; resize: vertical;
+    min-height: 64px; line-height: 1.5; outline: none;
+    transition: border-color 0.15s;
+  }
+  textarea:focus { border-color: var(--border-mid); box-shadow: 0 0 0 2px rgba(0,0,0,0.04); }
+  textarea::placeholder { color: var(--hint); }
+
+  /* Link field */
+  .link-row { display: flex; gap: 6px; margin-top: 4px; }
+  .link-row input {
+    flex: 1; min-width: 0;
+    font-size: 12px; font-family: 'DM Sans', sans-serif;
+    color: var(--text); background: var(--surface);
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px; outline: none;
+    transition: border-color 0.15s;
+  }
+  .link-row input:focus { border-color: var(--border-mid); }
+  .link-row input::placeholder { color: var(--hint); font-size: 12px; }
+  .add-btn {
+    padding: 6px 12px; font-size: 12px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border-mid);
+    background: var(--surface); color: var(--text);
+    cursor: pointer; white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .add-btn:hover { background: var(--bg); }
+
+  .links-stack { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+  .link-chip {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 9px; background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .link-ico { font-size: 13px; min-width: 16px; }
+  .link-anchor {
+    font-size: 12px; color: var(--text); flex: 1;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    text-decoration: none; font-weight: 300;
+  }
+  .link-anchor:hover { text-decoration: underline; }
+  .link-del {
+    background: none; border: none; cursor: pointer;
+    font-size: 15px; color: var(--hint);
+    padding: 0 2px; line-height: 1;
+    transition: color 0.15s;
+  }
+  .link-del:hover { color: #c0392b; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--text); color: #fff;
+    font-size: 13px; font-weight: 400;
+    padding: 10px 18px; border-radius: var(--radius-pill);
+    opacity: 0; transform: translateY(8px);
+    transition: all 0.25s; pointer-events: none; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 640px) {
+    .main { padding: 1.25rem 1rem 3rem; }
+    .site-header { padding: 1rem; }
+    .notes-grid { grid-template-columns: 1fr; }
+    .block-header { padding: 1rem; }
+    .item-list { padding: 0 1rem; }
+    .notes-section { padding: 1rem; }
+    .header-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-brand">
+    <span class="header-title">El Camino de mi Alma</span>
+    <span class="header-sub">Workspace colaborativo</span>
+  </div>
+  <button class="header-save" onclick="saveAll()">
+    <span class="save-dot" id="save-dot"></span>
+    Salvar progresso
+  </button>
+</header>
+
+<main class="main">
+
+  <div class="progress-section">
+    <div class="progress-meta">
+      <span class="progress-title">Progresso geral</span>
+      <span class="progress-pct" id="prog-pct">0%</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">
+      <span class="progress-count" id="prog-count">0</span>
+      <span style="font-size:13px;color:var(--muted)" id="prog-total">de 21 itens concluídos</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn f-all on" onclick="setFilter('all',this)">Todos</button>
+    <button class="filter-btn f-t" onclick="setFilter('T',this)">Thierry</button>
+    <button class="filter-btn f-a" onclick="setFilter('A',this)">Ana Julia</button>
+    <button class="filter-btn f-l" onclick="setFilter('L',this)">Leo</button>
+  </div>
+
+  <div id="blocks-container"></div>
+
+</main>
+
+<div class="toast" id="toast">Progresso salvo com sucesso.</div>
+
+<script>
+const BLOCKS = [
+  {
+    num:"1", color:"#E8F2FC", nc:"#185FA5",
+    title:"O que podemos oferecer de verdade",
+    desc:"Inventário real do que o projeto já tem comprovado — base para qualquer conversa com patrocinador.",
+    items:[
+      {l:"Listar projetos audiovisuais concluídos e distribuídos",n:"Leo lidera esse levantamento",o:["L"]},
+      {l:"Listar marcas que já patrocinaram projetos anteriores",n:"Com valores aproximados e formatos usados",o:["L","A"]},
+      {l:"Documentar acesso a personalidades e entrevistados relevantes",n:"Nomes, segmentos, alcance estimado",o:["A"]},
+      {l:"Mapear audiência digital atual de Ana Julia por plataforma",n:"Instagram, YouTube, blog — números reais",o:["A"]},
+      {l:"Consolidar argumento de impacto para marcas e países citados",n:"Thierry lidera esse argumento comercial",o:["T"]},
+    ]
+  },
+  {
+    num:"2", color:"#EAF4DF", nc:"#3B6D11",
+    title:"Cases e portfólio",
+    desc:"O que já existe que pode servir como prova de capacidade para novos patrocinadores.",
+    items:[
+      {l:"Definir quais projetos da editora podem ser usados como case",n:"Leo responde: quais têm autorização de uso?",o:["L"]},
+      {l:"Montar resumo executivo de cada case selecionado",n:"Formato, audiência atingida, marcas envolvidas",o:["L","T"]},
+      {l:"Verificar se audiência de projetos anteriores pode ser apresentada",n:"Dados de alcance, engajamento, cobertura de imprensa",o:["L","A"]},
+    ]
+  },
+  {
+    num:"3", color:"#EFEDFE", nc:"#3C3489",
+    title:"Audiência e alcance como ativo comercial",
+    desc:"Transformar números de outros projetos em argumento de engajamento projetado para este.",
+    items:[
+      {l:"Levantar dados de audiência de todos os projetos anteriores relevantes",n:"Seguidores, visualizações, cobertura conquistada",o:["A","L"]},
+      {l:"Criar projeção de alcance para o Camino de mi Alma",n:"Com base nos dados reais — não inventado",o:["T","L"]},
+      {l:"Definir perfil do público-alvo com dados concretos",n:"Idade, interesses, países, plataformas preferidas",o:["A","T"]},
+    ]
+  },
+  {
+    num:"4", color:"#FDF0E0", nc:"#633806",
+    title:"Conceito editorial e diferencial",
+    desc:"O argumento que separa esse projeto de qualquer outro documental de viagem.",
+    items:[
+      {l:"Redigir diferencial do projeto em linguagem comercial",n:"Em 3 linhas, sem poesia — o que o patrocinador quer ouvir",o:["T"]},
+      {l:"Mapear como marcas aparecem naturalmente na narrativa",n:"Turismo, gastronomia, moda, espiritualidade — onde cada uma entra",o:["T","A"]},
+      {l:"Ativar contato com Cidades Invisíveis como marca-alvo piloto",n:"Thierry tem contato — essa é a primeira conversa real",o:["T"]},
+      {l:"Definir outras 3 marcas-alvo prioritárias por categoria",n:"Com argumento personalizado para cada uma",o:["T"]},
+    ]
+  },
+  {
+    num:"5", color:"#E2F6F0", nc:"#085041",
+    title:"Formatos de entrega definidos",
+    desc:"Sem formatos claros não há proposta. O patrocinador precisa saber exatamente o que está comprando.",
+    items:[
+      {l:"Definir frequência e duração de cada formato",n:"Reels, stories, YouTube vlogs, blog, editoriais — por semana/mês",o:["A","T"]},
+      {l:"Criar linha criativa de cada formato",n:"Tom, estética, linguagem — diferente por plataforma",o:["A"]},
+      {l:"Definir onde e como a marca aparece em cada formato",n:"Menção, logo, hashtag, produto, integração narrativa",o:["T","A"]},
+    ]
+  },
+  {
+    num:"6", color:"#FAEDE8", nc:"#712B13",
+    title:"Contratos, pacotes e cotas",
+    desc:"A estrutura comercial real: o que se vende, por quanto e com quais regras.",
+    items:[
+      {l:"Criar tabela de cotas: apoio, prata, ouro, premium",n:"Com entregas, prazos, exclusividade por país ou formato",o:["T"]},
+      {l:"Definir valores por pacote com base no mercado",n:"Leo pode ajudar com referência de projetos anteriores",o:["T","L"]},
+      {l:"Redigir minuta de contrato de patrocínio",n:"Obrigações do projeto, obrigações da marca, uso de imagem",o:["T"]},
+      {l:"Definir cláusulas de exclusividade por categoria e país",n:"Ex: apenas uma marca de turismo por país visitado",o:["T","L"]},
+    ]
+  },
+  {
+    num:"7", color:"#FCE8F2", nc:"#72243E",
+    title:"Conexão do projeto com cada marca-alvo",
+    desc:"Para cada marca, um argumento específico — nunca a mesma proposta genérica.",
+    items:[
+      {l:"Thierry elabora o argumento para Cidades Invisíveis",n:"Primeiro a ser desenvolvido — contato já existe",o:["T"]},
+      {l:"Ana Julia valida alinhamento criativo e narrativo de cada marca",n:"Ela define quais marcas fazem sentido dentro da estética",o:["A"]},
+      {l:"Leo valida viabilidade com base em experiência anterior",n:"Quais categorias já funcionaram em projetos similares",o:["L"]},
+    ]
+  },
+];
+
+let state = {};
+let currentFilter = 'all';
+
+function initState() {
+  BLOCKS.forEach((b, bi) => {
+    b.items.forEach((_, ii) => {
+      const k = `${bi}-${ii}`;
+      if (!state[k]) state[k] = { done: false, doneBy: '', aT: false, aA: false, aL: false };
+    });
+    ['T','A','L'].forEach(p => {
+      if (!state[`n-${bi}-${p}`]) state[`n-${bi}-${p}`] = '';
+      if (!state[`lk-${bi}-${p}`]) state[`lk-${bi}-${p}`] = [];
+    });
+  });
+}
+
+function getIcon(url) {
+  if (!url) return '🔗';
+  const u = url.toLowerCase();
+  if (u.includes('drive.google.com')) return '📁';
+  if (u.includes('docs.google.com')) return '📄';
+  if (u.includes('sheets.google.com')) return '📊';
+  if (u.includes('slides.google.com')) return '📋';
+  if (u.includes('dropbox.com')) return '📦';
+  if (u.includes('.pdf')) return '📕';
+  if (u.includes('.mp4') || u.includes('.mov') || u.includes('youtube') || u.includes('vimeo')) return '🎬';
+  if (u.includes('.jpg') || u.includes('.png') || u.includes('.jpeg')) return '🖼';
+  if (u.includes('notion.so')) return '📝';
+  if (u.includes('figma.com')) return '🎨';
+  return '🔗';
+}
+
+function getLabel(url) {
+  try {
+    const u = new URL(url);
+    const path = u.pathname.substring(0, 28);
+    return u.hostname.replace('www.', '') + path + (u.pathname.length > 28 ? '…' : '');
+  } catch (e) { return url.substring(0, 40); }
+}
+
+function addLink(bi, person) {
+  const inp = document.getElementById(`linp-${bi}-${person}`);
+  const url = inp.value.trim();
+  if (!url) return;
+  if (!state[`lk-${bi}-${person}`]) state[`lk-${bi}-${person}`] = [];
+  state[`lk-${bi}-${person}`].push(url);
+  inp.value = '';
+  refreshLinks(bi, person);
+  markUnsaved();
+}
+
+function removeLink(bi, person, idx) {
+  state[`lk-${bi}-${person}`].splice(idx, 1);
+  refreshLinks(bi, person);
+  markUnsaved();
+}
+
+function refreshLinks(bi, person) {
+  const el = document.getElementById(`lstack-${bi}-${person}`);
+  if (!el) return;
+  const links = state[`lk-${bi}-${person}`] || [];
+  el.innerHTML = links.map((url, i) => `
+    <div class="link-chip">
+      <span class="link-ico">${getIcon(url)}</span>
+      <a class="link-anchor" href="${url}" target="_blank" title="${url}">${getLabel(url)}</a>
+      <button class="link-del" onclick="removeLink(${bi},'${person}',${i})">×</button>
+    </div>`).join('');
+}
+
+function buildNoteCol(bi, person, label, tagClass) {
+  return `<div class="note-col">
+    <span class="person-tag ${tagClass}">${label}</span>
+    <textarea id="note-${bi}-${person}" placeholder="Observações, decisões, links..." oninput="state['n-${bi}-${person}']=this.value;markUnsaved()"></textarea>
+    <div class="link-row">
+      <input id="linp-${bi}-${person}" type="url" placeholder="Colar link do Drive ou Dropbox..." onkeydown="if(event.key==='Enter'){addLink(${bi},'${person}');event.preventDefault()}"/>
+      <button class="add-btn" onclick="addLink(${bi},'${person}')">+ link</button>
+    </div>
+    <div class="links-stack" id="lstack-${bi}-${person}"></div>
+  </div>`;
+}
+
+function render() {
+  const container = document.getElementById('blocks-container');
+  container.innerHTML = '';
+
+  BLOCKS.forEach((b, bi) => {
+    const div = document.createElement('div');
+    div.className = 'block';
+
+    let itemsHTML = '';
+    b.items.forEach((item, ii) => {
+      const k = `${bi}-${ii}`;
+      const s = state[k];
+      const dcls = s.done ? `done-${s.doneBy.toLowerCase()}` : '';
+      const struck = s.done ? 'struck' : '';
+      const vis = currentFilter === 'all' || item.o.includes(currentFilter);
+      itemsHTML += `<div class="checklist-item" data-owners="${item.o.join(',')}" style="display:${vis ? 'flex' : 'none'}">
+        <div class="cb ${dcls}" onclick="toggleItem(${bi},${ii},this)">
+          <svg width="12" height="12" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div class="item-body">
+          <div class="item-label ${struck}">${item.l}</div>
+          <div class="item-note">${item.n}</div>
+          <div class="assign-dots">
+            <div class="adot ${s.aT ? 'at' : ''}" onclick="toggleAssign(${bi},${ii},'T',this)" title="Thierry">T</div>
+            <div class="adot ${s.aA ? 'aa' : ''}" onclick="toggleAssign(${bi},${ii},'A',this)" title="Ana Julia">A</div>
+            <div class="adot ${s.aL ? 'al' : ''}" onclick="toggleAssign(${bi},${ii},'L',this)" title="Leo">L</div>
+          </div>
+        </div>
+      </div>`;
+    });
+
+    div.innerHTML = `
+      <div class="block-header" onclick="toggleBlock(${bi})">
+        <div class="block-header-left">
+          <span class="block-num" style="background:${b.color};color:${b.nc}">${b.num}</span>
+          <div class="block-titles">
+            <div class="block-title">${b.title}</div>
+            <div class="block-desc">${b.desc}</div>
+          </div>
+        </div>
+        <span class="block-arrow" id="arrow-${bi}">›</span>
+      </div>
+      <div class="block-body" id="body-${bi}">
+        <div class="item-list">${itemsHTML}</div>
+        <div class="notes-section">
+          <div class="notes-label">Anotações e arquivos por responsável</div>
+          <div class="notes-grid">
+            ${buildNoteCol(bi, 'T', 'Thierry', 'tag-t')}
+            ${buildNoteCol(bi, 'A', 'Ana Julia', 'tag-a')}
+            ${buildNoteCol(bi, 'L', 'Leo', 'tag-l')}
+          </div>
+        </div>
+      </div>`;
+
+    container.appendChild(div);
+  });
+
+  updateProgress();
+  restoreAll();
+}
+
+function restoreAll() {
+  BLOCKS.forEach((_, bi) => {
+    ['T','A','L'].forEach(p => {
+      const el = document.getElementById(`note-${bi}-${p}`);
+      if (el) el.value = state[`n-${bi}-${p}`] || '';
+      refreshLinks(bi, p);
+    });
+  });
+}
+
+function toggleBlock(bi) {
+  const body = document.getElementById(`body-${bi}`);
+  const arrow = document.getElementById(`arrow-${bi}`);
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+function toggleItem(bi, ii, el) {
+  const k = `${bi}-${ii}`;
+  const s = state[k];
+  if (s.done) {
+    s.done = false; s.doneBy = '';
+    el.className = 'cb';
+    el.parentElement.querySelector('.item-label').classList.remove('struck');
+  } else {
+    const by = currentFilter === 'all' ? 'T' : currentFilter;
+    s.done = true; s.doneBy = by;
+    el.className = `cb done-${by.toLowerCase()}`;
+    el.parentElement.querySelector('.item-label').classList.add('struck');
+  }
+  updateProgress();
+  markUnsaved();
+}
+
+function toggleAssign(bi, ii, person, el) {
+  const k = `${bi}-${ii}`;
+  const key = 'a' + person;
+  state[k][key] = !state[k][key];
+  const cls = person === 'T' ? 'at' : person === 'A' ? 'aa' : 'al';
+  el.classList.toggle(cls);
+  markUnsaved();
+}
+
+function setFilter(owner, btn) {
+  currentFilter = owner;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.checklist-item').forEach(row => {
+    const owners = row.dataset.owners.split(',');
+    row.style.display = (owner === 'all' || owners.includes(owner)) ? 'flex' : 'none';
+  });
+}
+
+function updateProgress() {
+  let total = 0, done = 0;
+  BLOCKS.forEach((b, bi) => b.items.forEach((_, ii) => { total++; if (state[`${bi}-${ii}`].done) done++; }));
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('prog-count').textContent = done;
+  document.getElementById('prog-total').textContent = `de ${total} itens concluídos`;
+  document.getElementById('prog-pct').textContent = `${pct}%`;
+  document.getElementById('prog-fill').style.width = pct + '%';
+}
+
+let unsaved = false;
+function markUnsaved() {
+  unsaved = true;
+  document.getElementById('save-dot').classList.add('show');
+}
+
+function saveAll() {
+  try {
+    localStorage.setItem('camino_ws_v3', JSON.stringify(state));
+    unsaved = false;
+    document.getElementById('save-dot').classList.remove('show');
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  } catch (e) { alert('Erro ao salvar. Verifique o armazenamento do navegador.'); }
+}
+
+function loadSaved() {
+  try {
+    const saved = localStorage.getItem('camino_ws_v3');
+    if (saved) state = JSON.parse(saved);
+  } catch (e) {}
+}
+
+window.addEventListener('beforeunload', e => {
+  if (unsaved) { e.preventDefault(); e.returnValue = ''; }
+});
+
+initState();
+loadSaved();
+render();
+</script>
+</body>
+</html>
